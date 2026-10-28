@@ -186,7 +186,7 @@ class ShareTrimPanelProvider {
         del: "删除",
         export: "导出",
         fork: "Fork",
-        empty: "还没有缓存。打开聊天右上角菜单，点 Cache Transcript (Cursor Optimization)。",
+        empty: "还没有缓存。打开聊天右上角菜单，点 Cache Transcript (Session transfer)。",
         noFolder: "先打开一个文件夹，列表才会出现。",
         untitled: "未命名会话"
       },
@@ -210,7 +210,7 @@ class ShareTrimPanelProvider {
         del: "Delete",
         export: "Export",
         fork: "Fork",
-        empty: "Nothing cached yet. Open the chat menu and choose Cache Transcript (Cursor Optimization).",
+        empty: "Nothing cached yet. Open the chat menu and choose Cache Transcript (Session transfer).",
         noFolder: "Open a folder to see cached chats.",
         untitled: "Untitled Chat"
       }

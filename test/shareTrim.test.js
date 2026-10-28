@@ -348,7 +348,7 @@ function testCachePatch() {
   assert.strictEqual(first.status, "inserted");
   assert.ok(first.source.includes("/*share-cache-1*/"));
   assert.ok(first.source.includes('label:"Cache Transcript ("+__n+")"'));
-  assert.ok(first.source.includes('__n="Cursor Optimization"'));
+  assert.ok(first.source.includes('__n="Session transfer"'));
   assert.ok(first.source.includes('label:"Cache Transcript ("+__n+")"'));
   assert.ok(first.source.includes("shareImageMirror.forkCache"));
   assert.ok(first.source.includes("$e(__ShareTrimCacheCommand)"));
@@ -360,6 +360,11 @@ function testCachePatch() {
   assert.ok(first.source.includes("this.__shareTrimBusyHandle"));
   assert.ok(first.source.includes("showProgress:!0"));
   assert.strictEqual(applyShareCachePatch(first.source).status, "already");
+  const oldName = first.source.replaceAll("Session transfer", "Cursor Optimization");
+  const renamed = applyShareCachePatch(oldName);
+  assert.strictEqual(renamed.status, "inserted");
+  assert.ok(renamed.source.includes('__n="Session transfer"'));
+  assert.ok(!renamed.source.includes("Cursor Optimization"));
   const stale = first.source.replace(CACHE_READ_BYTES, CACHE_READ_BYTES_OLD);
   assert.ok(stale.includes("const attempts=[we.file(imagePath)]"));
   const upgraded = applyShareCachePatch(stale);

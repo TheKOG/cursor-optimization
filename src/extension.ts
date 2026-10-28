@@ -6,7 +6,7 @@ import { ShareTrimPanelProvider } from "./panel";
 import { applyEditorTitleCachePatch, applyGlassShareCachePatch, applyShareCachePatch, applyShareErrorPatch, applyShareTrimPatch } from "./sharePatch";
 
 export function activate(context: vscode.ExtensionContext): void {
-  const output = vscode.window.createOutputChannel("Cursor Optimization");
+  const output = vscode.window.createOutputChannel("Session transfer");
   context.subscriptions.push(output);
   void writeFlags().catch((error: unknown) => {
     const message = error instanceof Error ? error.message : String(error);
@@ -135,7 +135,7 @@ async function writeWorkbenchPatches(output: vscode.OutputChannel): Promise<{
   ) {
     try {
       await fs.writeFile(file, desktopMenu.status === "inserted" ? desktopMenu.source : cached.source);
-      output.appendLine(`已写入Cursor Optimization：${file}`);
+      output.appendLine(`已写入Session transfer：${file}`);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       output.appendLine(`[share-trim] 写程序文件失败 ${message}`);
@@ -185,7 +185,7 @@ async function trimAndShare(output: vscode.OutputChannel): Promise<void> {
       return;
     }
     const choice = await vscode.window.showInformationMessage(
-      "已装上Cursor Optimization。重新加载窗口后，再点 Share Transcript。整段超限时，会留下服务器还能接受的最长一段并分享。",
+      "已装上Session transfer。重新加载窗口后，再点 Share Transcript。整段超限时，会留下服务器还能接受的最长一段并分享。",
       "重新加载"
     );
     if (choice === "重新加载") {
@@ -200,7 +200,7 @@ async function trimAndShare(output: vscode.OutputChannel): Promise<void> {
     return;
   }
   const choice = await vscode.window.showInformationMessage(
-    "Cursor Optimization已经在程序里。如果这次窗口是在安装之后打开的，直接点分享即可。否则先重新加载。",
+    "Session transfer已经在程序里。如果这次窗口是在安装之后打开的，直接点分享即可。否则先重新加载。",
     "打开分享",
     "重新加载"
   );

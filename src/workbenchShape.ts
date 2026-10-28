@@ -100,7 +100,7 @@ export function findMenuSites(source: string): MenuSite[] {
 
 export function cacheMenuInsertion(site: MenuSite): string {
   const item =
-    `(()=>{let __n="Cursor Optimization";try{let __fs;try{__fs=require("fs")}catch(e){__fs=process.mainModule.require("fs")}const __p=(process.env.USERPROFILE||process.env.HOME||"")+"/.cursor/share-image-mirror.json";const __j=JSON.parse(__fs.readFileSync(__p,"utf8"));if(__j.language==="en")__n="Cursor Optimization"}catch{if(globalThis.__cursorShareTrimLang==="en")__n="Cursor Optimization"}return ${site.helper}({id:"composer.cacheTranscript",label:"Cache Transcript ("+__n+")",enabled:!0,run:()=>${site.run}("composer.cacheTranscript")})})()`;
+    `(()=>{let __n="Session transfer";try{let __fs;try{__fs=require("fs")}catch(e){__fs=process.mainModule.require("fs")}const __p=(process.env.USERPROFILE||process.env.HOME||"")+"/.cursor/share-image-mirror.json";const __j=JSON.parse(__fs.readFileSync(__p,"utf8"));if(__j.language==="en")__n="Session transfer"}catch{if(globalThis.__cursorShareTrimLang==="en")__n="Session transfer"}return ${site.helper}({id:"composer.cacheTranscript",label:"Cache Transcript ("+__n+")",enabled:!0,run:()=>${site.run}("composer.cacheTranscript")})})()`;
   return `${site.helper}({id:${site.shareId},label:"Share Transcript",enabled:!0,run:()=>${site.run}(${site.shareId})})]:[],${item},${site.helper}({id:${site.copyId},label:"Copy Request ID"`;
 }
 

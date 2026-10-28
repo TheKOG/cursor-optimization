@@ -105,6 +105,21 @@ function upgradeCacheReadBytes(source) {
     }
     return { source: next, changed };
 }
+const PREVIOUS_PRODUCT_NAMES = ["Cursor Optimization"];
+function withProductName(source) {
+    let next = source;
+    let changed = false;
+    for (const previous of PREVIOUS_PRODUCT_NAMES) {
+        const oldBinding = `__n="${previous}"`;
+        const oldLabel = `Cache Transcript (${previous})`;
+        if (!next.includes(oldBinding) && !next.includes(oldLabel)) {
+            continue;
+        }
+        next = next.replaceAll(oldBinding, '__n="Session transfer"').replaceAll(oldLabel, "Cache Transcript (Session transfer)");
+        changed = true;
+    }
+    return { source: next, changed };
+}
 const DESKTOP_SYMBOLS = {
     uri: "we",
     buffer: "pi",
@@ -149,9 +164,10 @@ function applyCachePatch(source, fallback) {
     if (source.includes(cacheWorkbench_1.SHARE_CACHE_MARKER)) {
         const upgraded = upgradeCacheReadBytes(source);
         const methods = upgradeCacheMethods(upgraded.source);
+        const named = withProductName(methods.source);
         return {
-            source: methods.source,
-            status: upgraded.changed || methods.changed ? "inserted" : "already",
+            source: named.source,
+            status: upgraded.changed || methods.changed || named.changed ? "inserted" : "already",
         };
     }
     const menus = (0, workbenchShape_1.findMenuSites)(source);
@@ -191,11 +207,12 @@ function applyCachePatch(source, fallback) {
     }
     return { source: patched, status: "inserted" };
 }
-const EDITOR_TITLE_LABEL = 'title:(()=>{let __n="Cursor Optimization";try{let __fs;try{__fs=require("fs")}catch(__e){__fs=process.mainModule.require("fs")}const __j=JSON.parse(__fs.readFileSync((process.env.USERPROFILE||process.env.HOME||"")+"/.cursor/share-image-mirror.json","utf8"));if(__j.language==="en")__n="Cursor Optimization"}catch(__e){}return"Cache Transcript ("+__n+")"})()';
+const EDITOR_TITLE_LABEL = 'title:(()=>{let __n="Session transfer";try{let __fs;try{__fs=require("fs")}catch(__e){__fs=process.mainModule.require("fs")}const __j=JSON.parse(__fs.readFileSync((process.env.USERPROFILE||process.env.HOME||"")+"/.cursor/share-image-mirror.json","utf8"));if(__j.language==="en")__n="Session transfer"}catch(__e){}return"Cache Transcript ("+__n+")"})()';
 const EDITOR_TITLE_ITEM = `{command:{id:"composer.cacheTranscript",${EDITOR_TITLE_LABEL}},group:"1_chatTools",order:2.5,when:`;
 function applyEditorTitleCachePatch(source) {
     if (source.includes('id:"composer.cacheTranscript",title:(()=>') || source.includes("order:2.5,when:")) {
-        return { source, status: "already" };
+        const named = withProductName(source);
+        return { source: named.source, status: named.changed ? "inserted" : "already" };
     }
     const menus = (0, workbenchShape_1.findEditorMenus)(source);
     if (menus.length !== 1) {

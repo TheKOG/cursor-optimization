@@ -42,7 +42,7 @@ const flags_1 = require("./flags");
 const panel_1 = require("./panel");
 const sharePatch_1 = require("./sharePatch");
 function activate(context) {
-    const output = vscode.window.createOutputChannel("Cursor Optimization");
+    const output = vscode.window.createOutputChannel("Session transfer");
     context.subscriptions.push(output);
     void (0, flags_1.writeFlags)().catch((error) => {
         const message = error instanceof Error ? error.message : String(error);
@@ -144,7 +144,7 @@ async function writeWorkbenchPatches(output) {
         desktopMenu.status === "inserted") {
         try {
             await fs.writeFile(file, desktopMenu.status === "inserted" ? desktopMenu.source : cached.source);
-            output.appendLine(`已写入Cursor Optimization：${file}`);
+            output.appendLine(`已写入Session transfer：${file}`);
         }
         catch (error) {
             const message = error instanceof Error ? error.message : String(error);
@@ -189,7 +189,7 @@ async function trimAndShare(output) {
             void vscode.window.showInformationMessage("已装上会话缓存。请完全退出 Cursor 再打开。聊天菜单里会出现 Cache Transcript，控制面板里会出现本地会话列表。");
             return;
         }
-        const choice = await vscode.window.showInformationMessage("已装上Cursor Optimization。重新加载窗口后，再点 Share Transcript。整段超限时，会留下服务器还能接受的最长一段并分享。", "重新加载");
+        const choice = await vscode.window.showInformationMessage("已装上Session transfer。重新加载窗口后，再点 Share Transcript。整段超限时，会留下服务器还能接受的最长一段并分享。", "重新加载");
         if (choice === "重新加载") {
             await vscode.commands.executeCommand("workbench.action.reloadWindow");
         }
@@ -199,7 +199,7 @@ async function trimAndShare(output) {
         void vscode.window.showInformationMessage("已装上会话缓存。请完全退出 Cursor 再打开。聊天菜单里 Share Transcript 下面会出现 Cache Transcript。");
         return;
     }
-    const choice = await vscode.window.showInformationMessage("Cursor Optimization已经在程序里。如果这次窗口是在安装之后打开的，直接点分享即可。否则先重新加载。", "打开分享", "重新加载");
+    const choice = await vscode.window.showInformationMessage("Session transfer已经在程序里。如果这次窗口是在安装之后打开的，直接点分享即可。否则先重新加载。", "打开分享", "重新加载");
     if (choice === "打开分享") {
         await vscode.commands.executeCommand("composer.shareChat");
     }

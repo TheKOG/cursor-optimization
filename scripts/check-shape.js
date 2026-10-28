@@ -24,7 +24,7 @@ for (const [name, file] of Object.entries(files)) {
   const command = findShareCommand(source);
   console.log("\n==", name);
   const stripped = source.replace(
-    /\]:\[\],\(\(\)=>\{let __n="Cursor Optimization"[\s\S]*?\}\)\(\),(\w+)\(\{id:\w+,label:"Copy Request ID"/,
+    /\]:\[\],\(\(\)=>\{let __n="(?:Cursor Optimization|Session transfer)"[\s\S]*?\}\)\(\),(\w+)\(\{id:\w+,label:"Copy Request ID"/,
     "]:[],$1({id:ZZ,label:\"Copy Request ID\""
   );
   console.log(
