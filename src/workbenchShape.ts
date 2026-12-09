@@ -116,8 +116,42 @@ export function cacheMenuInsertion(site: MenuSite): string {
   return `${site.from.slice(0, at + marker.length)}${item},${site.from.slice(at + marker.length)}`;
 }
 
+function shareTitleMatches(source: string, title: string, titleName: string | undefined): boolean {
+  return title === '"Share Transcript"' || (!!titleName && source.includes(`${titleName}="Share Transcript"`));
+}
+
+function endOfMenuItem(source: string, whenStart: number): number {
+  let depth = 0;
+  let quote = "";
+  for (let index = whenStart; index < Math.min(source.length, whenStart + 4000); index += 1) {
+    const char = source[index];
+    if (quote) {
+      if (char === "\\") {
+        index += 1;
+        continue;
+      }
+      if (char === quote) {
+        quote = "";
+      }
+      continue;
+    }
+    if (char === '"' || char === "'" || char === "`") {
+      quote = char;
+      continue;
+    }
+    if (char === "(") {
+      depth += 1;
+    } else if (char === ")") {
+      depth -= 1;
+    } else if (char === "}" && depth === 0) {
+      return index;
+    }
+  }
+  return -1;
+}
+
 export function findEditorMenus(source: string): EditorMenuSite[] {
-  return matchAll(source, EDITOR_RE).map((match) => ({
+  const legacy = matchAll(source, EDITOR_RE).map((match) => ({
     from: match[0],
     shareId: match[1],
     icon: match[2],
@@ -125,6 +159,34 @@ export function findEditorMenus(source: string): EditorMenuSite[] {
     copyId: match[4],
     copyWhen: match[5],
   }));
+  if (legacy.length) {
+    return legacy;
+  }
+  const startRe = new RegExp(
+    `\\{command:\\{id:(${ID}),title:("Share Transcript"|(${ID})),icon:(${ID})\\.link\\},group:"1_chatTools",order:2,when:`,
+    "g"
+  );
+  const sites: EditorMenuSite[] = [];
+  for (const match of source.matchAll(startRe)) {
+    if (!shareTitleMatches(source, match[2], match[3])) {
+      continue;
+    }
+    const whenStart = (match.index ?? 0) + match[0].length;
+    const end = endOfMenuItem(source, whenStart);
+    if (end < 0 || source[end + 1] !== ",") {
+      continue;
+    }
+    const when = source.slice(whenStart, end);
+    sites.push({
+      from: source.slice(match.index ?? 0, end + 2),
+      shareId: match[1],
+      icon: match[4],
+      shareWhen: when,
+      copyId: "",
+      copyWhen: when,
+    });
+  }
+  return sites;
 }
 
 export function findShareHeads(source: string): Array<{ guard: string; from: string }> {

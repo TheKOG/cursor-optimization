@@ -219,7 +219,9 @@ function applyEditorTitleCachePatch(source) {
         return { source, status: "missing-anchor", detail: `editor menus=${menus.length}` };
     }
     const site = menus[0];
-    const patched = source.replace(site.from, `{command:{id:${site.shareId},title:"Share Transcript",icon:${site.icon}.link},group:"1_chatTools",order:2,when:${site.shareWhen}},${EDITOR_TITLE_ITEM}${site.copyWhen}},{command:{id:${site.copyId},title:"Copy Request ID"},group:"1_chatTools",order:3,when:${site.copyWhen}}`);
+    const patched = source.replace(site.from, site.copyId
+        ? `{command:{id:${site.shareId},title:"Share Transcript",icon:${site.icon}.link},group:"1_chatTools",order:2,when:${site.shareWhen}},${EDITOR_TITLE_ITEM}${site.copyWhen}},{command:{id:${site.copyId},title:"Copy Request ID"},group:"1_chatTools",order:3,when:${site.copyWhen}}`
+        : `${site.from.slice(0, -1)},${EDITOR_TITLE_ITEM}${site.shareWhen}},`);
     return patched.includes(`order:2.5,when:${site.copyWhen}`)
         ? { source: patched, status: "inserted" }
         : { source, status: "missing-anchor", detail: "editor rewrite did not apply" };

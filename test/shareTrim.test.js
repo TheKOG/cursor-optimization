@@ -567,6 +567,17 @@ function testCursor33338Shape() {
   assert.ok(cache.source.includes("Se(__ShareTrimForkCommand)"));
   assert.ok(cache.source.includes("e.get(pc).cacheTranscript"));
   assert.strictEqual(applyShareCachePatch(cache.source).status, "already");
+  const editor = applyEditorTitleCachePatch(
+    [
+      'var Z4t="Share Transcript"',
+      'var cBr=[{command:{id:BKe,title:"Export Transcript",icon:ue.saveAll},group:"1_chatTools",order:1,when:Za.Scheme.isEqualTo(Re.composer)},{command:{id:e5e,title:Z4t,icon:ue.link},group:"1_chatTools",order:2,when:z.and(Za.Scheme.isEqualTo(Re.composer),_ot)},{command:Djc,group:"1_chatTools",order:2,when:z.and(Za.Scheme.isEqualTo(Re.composer),Mjc)},{command:{id:Rbn,title:"Copy Request ID"},group:"1_chatTools",order:3,when:Za.Scheme.isEqualTo(Re.composer)}]',
+    ].join("\n")
+  );
+  assert.strictEqual(editor.status, "inserted", editor.detail);
+  assert.ok(editor.source.includes("title:Z4t,icon:ue.link"));
+  assert.ok(editor.source.includes("order:2.5,when:z.and(Za.Scheme.isEqualTo(Re.composer),_ot)"));
+  assert.ok(editor.source.includes("{command:Djc,group:"));
+  assert.strictEqual(applyEditorTitleCachePatch(editor.source).status, "already");
 
   const glass = [
     'var bNt="Share Transcript",APr=`${bNt} (team)`',
