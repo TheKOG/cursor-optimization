@@ -1,5 +1,6 @@
 "use strict";
 const fs = require("fs");
+const { applyGlassShareCachePatch, applyShareCachePatch } = require("../out/sharePatch");
 const {
   discoverSymbols,
   findEditorMenus,
@@ -41,6 +42,8 @@ for (const [name, file] of Object.entries(files)) {
   console.log("sends", sends);
   console.log("forks", forks.length, forks[0] && forks[0].from);
   console.log("symbols", symbols);
+  const patched = name === "glass" ? applyGlassShareCachePatch(source) : applyShareCachePatch(source);
+  console.log("cache", patched.status, patched.detail || "");
   console.log(
     "command",
     command && {

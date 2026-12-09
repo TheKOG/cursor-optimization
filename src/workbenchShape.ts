@@ -58,7 +58,7 @@ export type ForkSite = {
 const ID = "[\\w$]+";
 
 const MENU_RE = new RegExp(
-  `(${ID})\\(\\{id:(${ID}),label:"Share Transcript",enabled:!0,run:\\(\\)=>(${ID})\\(\\2\\)\\}\\)\\]:\\[\\],\\1\\(\\{id:(${ID}),label:"Copy Request ID"`,
+  `(${ID})\\(\\{id:(${ID}),label:([^,]+),enabled:([^,]+),run:\\(\\)=>(${ID})\\(\\2\\)\\}\\)\\]:\\[\\],\\1\\(\\{id:(${ID}),label:"Copy Request ID"`,
   "g"
 );
 
@@ -88,20 +88,32 @@ export function matchAll(source: string, pattern: RegExp): RegExpMatchArray[] {
   return [...source.matchAll(new RegExp(pattern.source, pattern.flags.includes("g") ? pattern.flags : pattern.flags + "g"))];
 }
 
+function refersToShareTranscript(source: string, label: string): boolean {
+  if (label.includes('"Share Transcript"')) {
+    return true;
+  }
+  const names = label.match(/[\w$]+/g) ?? [];
+  return names.some((name) => source.includes(`${name}="Share Transcript"`));
+}
+
 export function findMenuSites(source: string): MenuSite[] {
-  return matchAll(source, MENU_RE).map((match) => ({
-    from: match[0],
-    helper: match[1],
-    shareId: match[2],
-    run: match[3],
-    copyId: match[4],
-  }));
+  return matchAll(source, MENU_RE)
+    .filter((match) => refersToShareTranscript(source, match[3]))
+    .map((match) => ({
+      from: match[0],
+      helper: match[1],
+      shareId: match[2],
+      run: match[5],
+      copyId: match[6],
+    }));
 }
 
 export function cacheMenuInsertion(site: MenuSite): string {
   const item =
     `(()=>{let __n="Session transfer";try{let __fs;try{__fs=require("fs")}catch(e){__fs=process.mainModule.require("fs")}const __p=(process.env.USERPROFILE||process.env.HOME||"")+"/.cursor/share-image-mirror.json";const __j=JSON.parse(__fs.readFileSync(__p,"utf8"));if(__j.language==="en")__n="Session transfer"}catch{if(globalThis.__cursorShareTrimLang==="en")__n="Session transfer"}return ${site.helper}({id:"composer.cacheTranscript",label:"Cache Transcript ("+__n+")",enabled:!0,run:()=>${site.run}("composer.cacheTranscript")})})()`;
-  return `${site.helper}({id:${site.shareId},label:"Share Transcript",enabled:!0,run:()=>${site.run}(${site.shareId})})]:[],${item},${site.helper}({id:${site.copyId},label:"Copy Request ID"`;
+  const marker = "]:[],";
+  const at = site.from.indexOf(marker);
+  return `${site.from.slice(0, at + marker.length)}${item},${site.from.slice(at + marker.length)}`;
 }
 
 export function findEditorMenus(source: string): EditorMenuSite[] {
@@ -151,19 +163,47 @@ export function findShareErrors(source: string): Array<{ name: string; param: st
   }));
 }
 
+function discoverUriName(source: string): string | undefined {
+  const direct = source.match(new RegExp(`folderUri:(${ID})\\.file\\(`));
+  if (direct) {
+    return direct[1];
+  }
+  const joins = new Map<string, number>();
+  const files = new Map<string, number>();
+  for (const match of source.matchAll(new RegExp(`(${ID})\\.joinPath\\(`, "g"))) {
+    joins.set(match[1], (joins.get(match[1]) ?? 0) + 1);
+  }
+  for (const match of source.matchAll(new RegExp(`(${ID})\\.file\\(`, "g"))) {
+    files.set(match[1], (files.get(match[1]) ?? 0) + 1);
+  }
+  const ranked = [...joins.entries()]
+    .filter(([name, count]) => count > 0 && (files.get(name) ?? 0) > 0)
+    .map(([name, count]) => ({ name, joins: count, files: files.get(name) ?? 0, score: count + (files.get(name) ?? 0) }))
+    .sort((left, right) => right.score - left.score);
+  const winner = ranked[0];
+  if (!winner) {
+    return undefined;
+  }
+  const runnerUp = ranked[1];
+  if (winner.joins >= 10 || !runnerUp || winner.score >= runnerUp.score * 3) {
+    return winner.name;
+  }
+  return undefined;
+}
+
 export function discoverSymbols(source: string, forkIndex: number): CacheSymbols | undefined {
   const forkBody = source.slice(forkIndex, forkIndex + 4000);
   const id = forkBody.match(new RegExp(`=(${ID})\\(\\);const ${ID}=this\\.modelConfigService\\.getModelConfig\\("composer"\\)`));
   const header = forkBody.match(new RegExp(`\\{\\.\\.\\.(${ID})\\(${ID},${ID}\\),name:`));
   const workspace = forkBody.match(new RegExp(`workspaceIdentifier:(${ID})\\(this\\.workspaceContextService`));
   const bubble = forkBody.match(new RegExp(`\\{\\.\\.\\.(${ID})\\(\\),type:`));
-  const uri = source.match(new RegExp(`folderUri:(${ID})\\.file\\(`));
+  const uri = discoverUriName(source);
   const buffer = source.match(new RegExp(`bufferOrReadableOrStream:(${ID})\\.fromString\\(`));
   if (!id || !header || !workspace || !bubble || !uri || !buffer) {
     return undefined;
   }
   return {
-    uri: uri[1],
+    uri,
     buffer: buffer[1],
     id: id[1],
     bubble: bubble[1],
@@ -180,10 +220,10 @@ export function findShareCommand(source: string): ShareCommandSite | undefined {
   const classes = matchAll(
     source,
     new RegExp(
-      `var (${ID})=class extends (${ID})\\{constructor\\(\\)\\{super\\(\\{id:(${ID}),title:\\{value:"Share Transcript",original:"Share Transcript"\\}`,
+      `var (${ID})=class extends (${ID})\\{constructor\\(\\)\\{super\\(\\{id:(${ID}),title:\\{value:("Share Transcript"|(${ID})),original:\\4`,
       "g"
     )
-  );
+  ).filter((match) => match[4] === '"Share Transcript"' || source.includes(`${match[5]}="Share Transcript"`));
   if (classes.length !== 1) {
     return undefined;
   }

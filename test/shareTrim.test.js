@@ -549,6 +549,38 @@ function testCursor32412Shape() {
   assert.ok(!glassCache.source.includes("Ze.joinPath"));
 }
 
+function testCursor33338Shape() {
+  const desktop = [
+    'var Z4t="Share Transcript",cSc=`${Z4t} (team)`',
+    'hl({id:e5e,label:o?Z4t:cSc,enabled:o,run:()=>c(e5e)})' + "]:[]," + 'hl({id:UKe,label:"Copy Request ID"',
+    'async forkSharedConversation(e,t){if(!$Ie()){return}i=si();const o=this.modelConfigService.getModelConfig("composer"),a={...QI(o,i),name:`t`,workspaceIdentifier:km(this.workspaceContextService.getWorkspace())},l=s.messages.map(d=>({...vh(),type:d.type}))',
+    "te.joinPath(a,b);te.file(p);bufferOrReadableOrStream:yi.fromString(A)",
+    'var Rjc=class extends Me{constructor(){super({id:e5e,title:{value:Z4t,original:Z4t},f1:!1})}async run(e,t){const i=e.get(pc);const h=e8m(e,typeof t=="string"?t:void 0);await i.shareConversation(1)}};F([cr(e5e)],Rjc.prototype,"run",null);Se(Rjc);',
+  ].join("\n");
+  const cache = applyShareCachePatch(desktop);
+  assert.strictEqual(cache.status, "inserted", cache.detail);
+  assert.ok(cache.source.includes("label:o?Z4t:cSc"));
+  assert.ok(cache.source.includes('__n="Session transfer"'));
+  assert.ok(cache.source.includes("te.joinPath"));
+  assert.ok(cache.source.includes("yi."));
+  assert.ok(cache.source.includes("si()"));
+  assert.ok(cache.source.includes("Se(__ShareTrimForkCommand)"));
+  assert.ok(cache.source.includes("e.get(pc).cacheTranscript"));
+  assert.strictEqual(applyShareCachePatch(cache.source).status, "already");
+
+  const glass = [
+    'var bNt="Share Transcript",APr=`${bNt} (team)`',
+    'Xd({id:KGe,label:o?bNt:APr,enabled:o,run:()=>c(KGe)})' + "]:[]," + 'Xd({id:BMt,label:"Copy Request ID"',
+    'async forkSharedConversation(t,e){if(!nTe()){return}n=Hn();const o=this.modelConfigService.getModelConfig("composer"),a={...mP(o,n),name:`t`,workspaceIdentifier:v_(this.workspaceContextService.getWorkspace())},l=r.messages.map(d=>({...gm(),type:d.type}))',
+    "Ne.joinPath(a,b);Ne.file(p);bufferOrReadableOrStream:Di.fromString(R)",
+    'var pim=class extends Nt{constructor(){super({id:KGe,title:{value:bNt,original:bNt},f1:!1})}async run(t,e){const n=t.get(Ad);const h=xiS(t,typeof e=="string"?e:void 0);await n.shareConversation(1)}};ae([Hr(KGe)],pim.prototype,"run",null);kt(pim);',
+  ].join("\n");
+  const glassCache = applyGlassShareCachePatch(glass);
+  assert.strictEqual(glassCache.status, "inserted", glassCache.detail);
+  assert.ok(glassCache.source.includes("Ne.joinPath"));
+  assert.ok(glassCache.source.includes("t.get(Ad).forkCachedTranscript"));
+}
+
 async function main() {
   await testKeepsLongestSuffix();
   await testKeepsImagesFromTrimmedMessages();
@@ -569,6 +601,7 @@ async function main() {
   testEditorTitleCachePatch();
   testRenamedBundle();
   testCursor32412Shape();
+  testCursor33338Shape();
   console.log("share trim tests passed");
 }
 
